@@ -2,6 +2,7 @@
 import { PlusIcon } from "@lucide/vue";
 
 const openModal = ref(false);
+const { hasPermission } = usePermissions();
 
 withDefaults(
   defineProps<{
@@ -16,9 +17,13 @@ withDefaults(
 <template>
   <div class="flex items-end justify-between px-5 max-h-fit mt-5">
     <h1 class="text-3xl font-medium">{{ title }}</h1>
-    <UIButtonBase :icon="PlusIcon" @click="openModal = !openModal">
+    <UIButtonBase
+      v-if="hasPermission('problems')"
+      :icon="PlusIcon"
+      @click="openModal = !openModal"
+    >
       Добавить инцидент
     </UIButtonBase>
   </div>
-  <DashboardHeadingNewInc v-model:openModal="openModal" />
+  <DashboardHeadingNewInc v-if="hasPermission('problems')" v-model:openModal="openModal" />
 </template>

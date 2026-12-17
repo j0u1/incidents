@@ -4,6 +4,7 @@ import { Loader2Icon, PenIcon, PlusIcon, SaveIcon, TrashIcon, XIcon } from "@luc
 definePageMeta({
   layout: "sidebar",
   pageTitle: "Статусы",
+  permission: "statuses",
 });
 
 const { createStatus, statuses, getStatuses, updateStatus, deleteStatus } = useStatuses();

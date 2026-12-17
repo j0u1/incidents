@@ -1,10 +1,16 @@
 <script setup lang="ts">
 const ticket = useTicketsStore();
+const { hasPermission } = usePermissions();
 const { statuses, getStatuses } = useStatuses();
 const isLoading = ref(true);
 
 onMounted(async () => {
-  await getStatuses();
+  await Promise.all([
+    getStatuses(),
+    hasPermission("problems") && ticket.tickets.length === 0
+      ? ticket.getTickets()
+      : Promise.resolve(),
+  ]);
   isLoading.value = false;
 });
 

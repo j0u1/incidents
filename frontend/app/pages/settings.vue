@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { SaveIcon } from "@lucide/vue";
+import { Loader2Icon, SaveIcon } from "@lucide/vue";
 import { projectName } from "~/data/project";
 
 definePageMeta({
   layout: "sidebar",
   pageTitle: "Настройки",
+  permission: "settings",
 });
 
 const seoTitle = "Настройки — " + projectName;
 const seoDescription = "Настройки " + projectName + " сервиса инциденты";
 const { getStatuses, statuses } = useStatuses();
-await getStatuses();
+const { getSettings, updateSettings } = useSettings();
+
+const [, currentSettings] = await Promise.all([getStatuses(), getSettings()]);
 
 useSeoMeta({
   title: seoTitle,
@@ -30,29 +33,67 @@ useSeoMeta({
 });
 
 const form = reactive({
-  status: statuses.value[0]?.id ?? "",
+  status: currentSettings?.defaultStatusId ?? "",
 });
+
+const isSaving = ref(false);
+const message = ref("");
+const error = ref("");
+
+const handleSave = async () => {
+  if (isSaving.value) return;
+  isSaving.value = true;
+  message.value = "";
+  error.value = "";
+
+  try {
+    await updateSettings({
+      defaultStatusId: form.status || null,
+    });
+    message.value = "Настройки сохранены";
+  } catch (err) {
+    if (err && typeof err === "object") {
+      const data = (err as { data?: { message?: string } }).data;
+      error.value = data?.message || "Не удалось сохранить настройки";
+    } else {
+      error.value = "Не удалось сохранить настройки";
+    }
+  } finally {
+    isSaving.value = false;
+  }
+};
 </script>
 
 <template>
-  <!-- Нужно добавить функционал :))) -->
-  <div class="grid gap-4 max-w-sm">
+  <form @submit.prevent="handleSave" class="grid gap-4 max-w-sm">
     <div class="grid gap-2">
       <UIInputLabel label="Статус по-умолчанию" />
       <select
         v-model="form.status"
-        class="w-full px-3 py-2 rounded border border-border bg-transparent focus:outline-none focus:ring-2 focus:ring-primary"
+        class="w-full px-3 py-2 rounded border border-border bg-secondary text-light-gray focus:outline-none focus:ring-2 focus:ring-primary"
       >
+        <option value="">Без статуса</option>
         <option
           v-for="status in statuses"
           :key="status.id"
           :value="status.id"
-          class="flex items-center gap-2"
         >
           {{ status.name }}
         </option>
       </select>
     </div>
-    <UIButtonBase :icon="SaveIcon" variant="filled">Сохранить</UIButtonBase>
-  </div>
+
+    <p v-if="error" class="text-sm text-red">{{ error }}</p>
+    <p v-if="message" class="text-sm text-green">{{ message }}</p>
+
+    <UIButtonBase
+      type="submit"
+      :icon="isSaving ? Loader2Icon : SaveIcon"
+      :disabled="isSaving"
+      :class="cn(isSaving && '[&>svg]:animate-spin cursor-progress!')"
+      variant="filled"
+    >
+      {{ isSaving ? "Сохранение..." : "Сохранить" }}
+    </UIButtonBase>
+  </form>
 </template>

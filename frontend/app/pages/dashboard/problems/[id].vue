@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ChevronLeftIcon, PenIcon, SaveIcon, TrashIcon, XIcon } from "@lucide/vue";
-import { features } from "~/config/features";
 import { projectName } from "~/data/project";
+
+const { hasPermission } = usePermissions();
 
 const route = useRoute();
 const { id } = route.params;
@@ -12,6 +13,7 @@ const ticket = useTicketsStore();
 definePageMeta({
   layout: "sidebar",
   pageTitle: "Загрузка...",
+  permission: "problems",
 });
 
 const tk = ref(await ticket.getTicketById(id as string));
@@ -95,7 +97,7 @@ const returnToProblems = () => {
 
     <div class="w-full max-w-72 gap-4 flex flex-col">
       <div>
-        <p v-if="features.statuses">
+        <p v-if="hasPermission('statuses')">
           Статус: <span class="text-gray">{{ tk.status?.name || "Нет статуса" }}</span>
         </p>
         <p>

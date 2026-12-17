@@ -5,6 +5,7 @@ import { projectName } from "~/data/project";
 definePageMeta({
   layout: "sidebar",
   pageTitle: "Инциденты",
+  permission: "problems",
 });
 
 const seoTitle = "Инциденты — " + projectName;

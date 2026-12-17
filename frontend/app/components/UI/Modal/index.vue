@@ -4,6 +4,7 @@ const dialogRef = useTemplateRef("dialogRef");
 const props = defineProps<{
   openModal: boolean;
   title?: string;
+  maxWidth?: string;
 }>();
 
 const emit = defineEmits<{
@@ -34,7 +35,10 @@ watch(
     @close="emit('update:openModal', false)"
   >
     <UIModalCloseButton @click.stop="emit('update:openModal', false)" />
-    <div class="border border-border bg-secondary rounded-2xl p-4 max-w-84 w-full mx-auto">
+    <div
+      class="border border-border bg-secondary rounded-2xl p-4 w-full mx-auto"
+      :class="props.maxWidth ?? 'max-w-84'"
+    >
       <h3 v-if="title" class="text-2xl font-medium mb-4">
         {{ title }}
       </h3>

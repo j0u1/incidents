@@ -6,6 +6,9 @@ import cors from "@elysiajs/cors";
 import { auth } from "./libs/auth";
 import { tickets } from "./module/tickets";
 import { statuses } from "./module/statuses";
+import { settings } from "./module/settings";
+import { roles } from "./module/roles";
+import { users } from "./module/users";
 
 const betterAuthView = (context: Context) => {
   if (["POST", "GET"].includes(context.request.method)) {
@@ -26,6 +29,9 @@ const app = new Elysia()
   .all("/api/auth/*", betterAuthView)
   .use(tickets)
   .use(statuses)
+  .use(settings)
+  .use(roles)
+  .use(users)
   .listen(env("BACKEND_PORT"));
 
 console.log(`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`);

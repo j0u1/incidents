@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { visibleNavigation } from "~/config/navigation";
+import { navigation } from "~/config/navigation";
 import { LogOutIcon } from "@lucide/vue";
 import { NuxtLink } from "#components";
 
 const { signOut } = useAuth();
+const { hasPermission } = usePermissions();
+
+const visibleNavigation = computed(() =>
+  navigation.filter((item) => hasPermission(item.permission)),
+);
+
 const props = withDefaults(
   defineProps<{
     dropDown?: boolean;
@@ -25,6 +31,7 @@ const props = withDefaults(
     :as="NuxtLink"
     :position="props.position || 'left'"
     v-for="page in visibleNavigation"
+    :key="page.path"
     :href="page.path"
     :icon="page.icon"
     :page="page"
