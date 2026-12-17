@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { features } from "~/config/features";
 import { projectName } from "~/data/project";
+
+const { hasPermission } = usePermissions();
 
 definePageMeta({
   layout: "sidebar",
@@ -37,6 +38,6 @@ useHead({
 </script>
 
 <template>
-  <DashboardStatuses v-if="features.statuses" />
+  <DashboardStatuses v-if="hasPermission('statuses')" />
   <DashboardOverview />
 </template>

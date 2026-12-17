@@ -1,10 +1,12 @@
-import { auth } from "@/libs/auth";
-import { prisma } from "@/libs/prisma";
+import { prisma } from "../libs/prisma";
+import { requirePermission } from "../libs/requireAuth";
 import Elysia, { t } from "elysia";
 
 export const settings = new Elysia({ prefix: "/api/settings" })
+  .get("/", async ({ request, set }) => {
+    const guard = await requirePermission(request, set, "settings");
+    if ("error" in guard) return guard.error;
 
-  .get("/", async () => {
     const settings = await prisma.settings.upsert({
       where: { id: "global" },
       update: {},
@@ -18,10 +20,18 @@ export const settings = new Elysia({ prefix: "/api/settings" })
   .patch(
     "/",
     async ({ body, request, set }) => {
-      const session = await auth.api.getSession({ headers: request.headers });
-      if (!session?.user.isAdmin) {
-        set.status = 403;
-        return { message: "Нет доступа" };
+      const guard = await requirePermission(request, set, "settings");
+      if ("error" in guard) return guard.error;
+
+      if (body.defaultStatusId !== null) {
+        const statusExists = await prisma.statuses.findUnique({
+          where: { id: body.defaultStatusId },
+          select: { id: true },
+        });
+        if (!statusExists) {
+          set.status = 404;
+          return { message: "Статус по умолчанию не найден" };
+        }
       }
 
       const settings = await prisma.settings.upsert({

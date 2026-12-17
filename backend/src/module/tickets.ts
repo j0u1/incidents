@@ -1,23 +1,28 @@
 import Elysia, { t } from "elysia";
 import { prisma } from "../libs/prisma";
-import { auth } from "../libs/auth";
+import { requirePermission } from "../libs/requireAuth";
+
+const userSummarySelect = {
+  id: true,
+  name: true,
+  email: true,
+  image: true,
+  isAdmin: true,
+};
 
 export const tickets = new Elysia({ prefix: "/api/tickets" })
   .post(
     "/",
     async ({ body, request, set }) => {
-      const section = await auth.api.getSession({ headers: request.headers });
-      if (!section) {
-        set.status = 401;
-        return { message: "Не авторизован" };
-      }
+      const guard = await requirePermission(request, set, "problems");
+      if ("error" in guard) return guard.error;
 
       const ticket = await prisma.tickets.create({
         data: {
           title: body.title,
           description: body.description,
           date: new Date(),
-          createdById: section.user.id,
+          createdById: guard.userId,
           statusId:
             body.statusId ??
             (await prisma.settings.findUnique({ where: { id: "global" } }))?.defaultStatusId,
@@ -35,58 +40,32 @@ export const tickets = new Elysia({ prefix: "/api/tickets" })
     },
   )
 
-  .get("/", async () => {
+  .get("/", async ({ request, set }) => {
+    const guard = await requirePermission(request, set, "problems");
+    if ("error" in guard) return guard.error;
+
     const tickets = await prisma.tickets.findMany({
       include: {
         status: true,
         category: true,
-        createdBy: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true,
-            isAdmin: true,
-          },
-        },
-        assigmentTo: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true,
-            isAdmin: true,
-          },
-        },
+        createdBy: { select: userSummarySelect },
+        assigmentTo: { select: userSummarySelect },
       },
     });
     return tickets;
   })
 
-  .get("/:id", async ({ params }) => {
+  .get("/:id", async ({ params, request, set }) => {
+    const guard = await requirePermission(request, set, "problems");
+    if ("error" in guard) return guard.error;
+
     const ticket = await prisma.tickets.findUnique({
       where: { id: params.id },
       include: {
         status: true,
         category: true,
-        createdBy: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true,
-            isAdmin: true,
-          },
-        },
-        assigmentTo: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true,
-            isAdmin: true,
-          },
-        },
+        createdBy: { select: userSummarySelect },
+        assigmentTo: { select: userSummarySelect },
       },
     });
     return ticket;
@@ -94,7 +73,10 @@ export const tickets = new Elysia({ prefix: "/api/tickets" })
 
   .patch(
     "/:id",
-    async ({ params, body }) => {
+    async ({ params, body, request, set }) => {
+      const guard = await requirePermission(request, set, "problems");
+      if ("error" in guard) return guard.error;
+
       const ticket = await prisma.tickets.update({
         where: { id: params.id },
         data: {
@@ -122,7 +104,10 @@ export const tickets = new Elysia({ prefix: "/api/tickets" })
     },
   )
 
-  .delete("/:id", async ({ params }) => {
+  .delete("/:id", async ({ params, request, set }) => {
+    const guard = await requirePermission(request, set, "problems");
+    if ("error" in guard) return guard.error;
+
     const ticket = await prisma.tickets.delete({
       where: { id: params.id },
     });

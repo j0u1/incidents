@@ -1,37 +1,46 @@
-import { Layout, Users2, TriangleAlert, type LucideIcon, CircleDotIcon } from "@lucide/vue";
-import { features } from "./features";
+import {
+  Layout,
+  Users2,
+  TriangleAlert,
+  type LucideIcon,
+  CircleDotIcon,
+  ShieldCheckIcon,
+} from "@lucide/vue";
+import type { PermissionKey } from "~/types/Role";
 
-interface NavigationItem {
+export interface NavigationItem {
   title: string;
   path: string;
   icon: LucideIcon;
-  feature?: keyof typeof features;
+  permission?: PermissionKey;
   exact?: boolean;
 }
 
 const pagesDashboardPath = "/dashboard";
-const navigation: NavigationItem[] = [
+export const navigation: NavigationItem[] = [
   { title: "Обзор", path: pagesDashboardPath, icon: Layout, exact: true },
   {
     title: "Инциденты",
     path: `${pagesDashboardPath}/problems`,
     icon: TriangleAlert,
-    feature: "problems",
+    permission: "problems",
   },
   {
     title: "Участники",
     path: `${pagesDashboardPath}/users`,
     icon: Users2,
-    feature: "users",
+    permission: "users",
   },
-  // { title: "Аккаунт", path: "/account", icon: User2, feature: "auth" },
   {
     title: "Статусы",
     path: `${pagesDashboardPath}/statuses`,
     icon: CircleDotIcon,
-    feature: "statuses",
+    permission: "statuses",
+  },
+  {
+    title: "Роли",
+    path: `${pagesDashboardPath}/roles`,
+    icon: ShieldCheckIcon,
+    permission: "roles",
   },
 ];
-export const visibleNavigation = navigation.filter(
-  (item) => !item.feature || features[item.feature],
-);

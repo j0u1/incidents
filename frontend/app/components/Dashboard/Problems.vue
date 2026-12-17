@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { TrashIcon } from "@lucide/vue";
-import { features } from "~/config/features";
+
+const { hasPermission } = usePermissions();
 
 const ticket = useTicketsStore();
 
 const { getStatuses } = useStatuses();
-await getStatuses();
+
+if (hasPermission("problems")) {
+  await Promise.all([
+    ticket.getTickets(),
+    hasPermission("statuses") ? getStatuses() : Promise.resolve([]),
+  ]);
+}
 
 const handleDelete = async (id: string) => {
   await ticket.deleteTicket(id);
@@ -37,7 +44,7 @@ defineProps<{
         <div class="flex gap-4 items-center w-full">
           <div class="flex items-center gap-3.5 w-fit">
             <div
-              v-if="features.statuses"
+              v-if="hasPermission('statuses')"
               class="h-4.5 w-1.25 rounded-lg"
               :class="`bg-${tk.status?.color || 'gray'}`"
               :style="{

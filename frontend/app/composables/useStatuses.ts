@@ -1,9 +1,8 @@
 import type { Status } from "~/types/status";
 
-const statuses = ref<Status[]>([]);
-
 export function useStatuses() {
   const api = useApi();
+  const statuses = useState<Status[]>("statuses:list", () => []);
 
   const createStatus = async (name: string, color: string, description?: string) => {
     const status = await api("/api/statuses", {
@@ -27,10 +26,11 @@ export function useStatuses() {
   };
 
   const updateStatus = async (id: string, name?: string, color?: string, description?: string) => {
-    const status = await api(`/api/statuses/${id}`, {
+    const status = await api<Status>(`/api/statuses/${id}`, {
       method: "PATCH",
       body: { name, color, description },
     });
+    await getStatuses();
     return status;
   };
 

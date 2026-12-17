@@ -1,5 +1,5 @@
-import { auth } from "../libs/auth";
 import { prisma } from "../libs/prisma";
+import { requirePermission } from "../libs/requireAuth";
 import Elysia, { t } from "elysia";
 
 const bodyFunc = {
@@ -14,11 +14,8 @@ export const statuses = new Elysia({ prefix: "/api/statuses" })
   .post(
     "/",
     async ({ body, request, set }) => {
-      const section = await auth.api.getSession({ headers: request.headers });
-      if (!section) {
-        set.status = 401;
-        return { message: "Не авторизирован" };
-      }
+      const guard = await requirePermission(request, set, "statuses");
+      if ("error" in guard) return guard.error;
 
       const status = await prisma.statuses.create({
         data: {
@@ -32,12 +29,28 @@ export const statuses = new Elysia({ prefix: "/api/statuses" })
     bodyFunc,
   )
 
-  .get("/", async () => {
+  .get("/", async ({ request, set }) => {
+    const guard = await requirePermission(request, set, [
+      "statuses",
+      "problems",
+      "stats",
+      "settings",
+    ]);
+    if ("error" in guard) return guard.error;
+
     const status = await prisma.statuses.findMany();
     return status;
   })
 
-  .get("/:id", async ({ params, set }) => {
+  .get("/:id", async ({ params, request, set }) => {
+    const guard = await requirePermission(request, set, [
+      "statuses",
+      "problems",
+      "stats",
+      "settings",
+    ]);
+    if ("error" in guard) return guard.error;
+
     const status = await prisma.statuses.findUnique({
       where: {
         id: params.id,
@@ -52,7 +65,10 @@ export const statuses = new Elysia({ prefix: "/api/statuses" })
 
   .patch(
     "/:id",
-    async ({ params, body }) => {
+    async ({ params, body, request, set }) => {
+      const guard = await requirePermission(request, set, "statuses");
+      if ("error" in guard) return guard.error;
+
       const status = await prisma.statuses.update({
         where: { id: params.id },
         data: body,
@@ -62,7 +78,10 @@ export const statuses = new Elysia({ prefix: "/api/statuses" })
     bodyFunc,
   )
 
-  .delete("/:id", async ({ params }) => {
+  .delete("/:id", async ({ params, request, set }) => {
+    const guard = await requirePermission(request, set, "statuses");
+    if ("error" in guard) return guard.error;
+
     const status = await prisma.statuses.delete({
       where: { id: params.id },
     });
